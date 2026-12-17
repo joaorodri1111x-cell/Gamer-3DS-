@@ -281,6 +281,15 @@ void rg_player_caught(RoomGameState* s, int player_index) {
     }
 }
 
+void rg_damage_roaring_knight(RoomGameState* s, int damage) {
+    if (s->mode != GAME_MODE_BOSS_ROARING_KNIGHT || s->knight_hp <= 0 || damage <= 0) return;
+
+    s->knight_hp -= damage;
+    if (s->knight_hp <= 0) {
+        rg_defeat_boss(s, true);
+    }
+}
+
 void rg_defeat_boss(RoomGameState* s, bool is_roaring_knight) {
     if (s->mode == GAME_MODE_GAME_OVER) return;
 

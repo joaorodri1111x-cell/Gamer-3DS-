@@ -140,6 +140,7 @@ void rg_tick(RoomGameState* s);
 
 void rg_clear_level(RoomGameState* s);
 void rg_player_caught(RoomGameState* s, int player_index);
+void rg_damage_roaring_knight(RoomGameState* s, int damage);
 void rg_defeat_boss(RoomGameState* s, bool is_roaring_knight);
 bool rg_any_player_alive(const RoomGameState* s);
 
