@@ -65,8 +65,8 @@ static uint32_t map_pressed_buttons(WORD buttons) {
     if (buttons & XINPUT_GAMEPAD_START) actions |= RG_ACTION_CAUGHT;
     if (buttons & XINPUT_GAMEPAD_DPAD_UP) actions |= RG_ACTION_PREVIOUS_PLAYER;
     if (buttons & XINPUT_GAMEPAD_DPAD_DOWN) actions |= RG_ACTION_NEXT_PLAYER;
-    if (buttons & XINPUT_GAMEPAD_DPAD_LEFT) actions |= RG_ACTION_DEMO_LEVEL_500;
-    if (buttons & XINPUT_GAMEPAD_DPAD_RIGHT) actions |= RG_ACTION_DEMO_LEVEL_1000;
+    if (buttons & XINPUT_GAMEPAD_DPAD_LEFT) actions |= RG_ACTION_MINIGAME_PREVIOUS;
+    if (buttons & XINPUT_GAMEPAD_DPAD_RIGHT) actions |= RG_ACTION_MINIGAME_NEXT;
 
     return actions;
 }

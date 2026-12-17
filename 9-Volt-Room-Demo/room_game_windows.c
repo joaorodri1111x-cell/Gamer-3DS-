@@ -11,7 +11,8 @@
 #define APP_W 1360
 #define APP_H 860
 #define SIDEBAR_W 340
-#define MAX_HIT_TARGETS 16
+#define MAX_HIT_TARGETS 20
+#define MINIGAME_COUNT 4
 
 typedef struct {
     RECT bounds;
@@ -21,6 +22,7 @@ typedef struct {
 static RoomGameState game;
 static RoomGameController controller;
 static int selected_player;
+static int selected_minigame;
 static bool controller_connected;
 static bool previous_controller_connected;
 static HitTarget hit_targets[MAX_HIT_TARGETS];
@@ -29,6 +31,21 @@ static HFONT font_title;
 static HFONT font_heading;
 static HFONT font_small;
 static HFONT font_button;
+static HFONT font_mini;
+
+static const char* const minigame_names[MINIGAME_COUNT] = {
+    "NIGHT WATCH", "TV EVICTION", "BALLOON RUN", "KNIGHT DUEL"
+};
+static const char* const minigame_icons[MINIGAME_COUNT] = {"NW", "TV", "BF", "RK"};
+static const char* const minigame_descriptions[MINIGAME_COUNT] = {
+    "Keep watch for Mom's approach",
+    "Evict Mom before she gets in",
+    "Stay airborne and survive",
+    "Face the Level 1000 boss"
+};
+static const COLORREF minigame_colors[MINIGAME_COUNT] = {
+    RGB(217, 153, 89), RGB(202, 112, 137), RGB(103, 180, 218), RGB(174, 123, 213)
+};
 
 static COLORREF color(unsigned char r, unsigned char g, unsigned char b) {
     return RGB(r, g, b);
@@ -180,6 +197,59 @@ static void draw_tv_and_shelf(HDC dc, int x, int y, int w, int h) {
               color(153, 222, 177), font_small, DT_CENTER);
 }
 
+static void draw_gamepad(HDC dc, int room_width, int floor_y) {
+    int x = room_width / 2 - 145;
+    int y = floor_y - 181;
+    int screen_x = x + 43;
+    int screen_y = y + 13;
+    int screen_w = 204;
+    int screen_h = 124;
+
+    rounded(dc, x, y, 290, 178, 30, color(61, 69, 82));
+    outline(dc, x, y, 290, 178, color(126, 137, 153), 2);
+    rounded(dc, screen_x, screen_y, screen_w, screen_h, 8, color(10, 15, 25));
+    fill(dc, screen_x + 5, screen_y + 5, screen_w - 10, screen_h - 10, color(27, 38, 55));
+    draw_text(dc, "MINIGAMES", screen_x + 10, screen_y + 5, 116, 15,
+              color(232, 239, 251), font_mini, DT_LEFT);
+    draw_text(dc, game.gamepad_unlocked_forever ? "READY" : "LV 500",
+              screen_x + screen_w - 62, screen_y + 5, 52, 15,
+              game.gamepad_unlocked_forever ? color(121, 218, 164) : color(236, 187, 111),
+              font_mini, DT_RIGHT);
+
+    for (int i = 0; i < MINIGAME_COUNT; i++) {
+        int col = i % 2;
+        int row = i / 2;
+        int card_x = screen_x + 7 + col * 96;
+        int card_y = screen_y + 23 + row * 39;
+        bool selected = i == selected_minigame;
+        rounded(dc, card_x, card_y, 91, 35, 6,
+                selected ? color(56, 68, 87) : color(36, 47, 66));
+        if (selected) outline(dc, card_x, card_y, 91, 35, minigame_colors[i], 2);
+        rounded(dc, card_x + 4, card_y + 5, 25, 25, 6, minigame_colors[i]);
+        draw_text(dc, minigame_icons[i], card_x + 4, card_y + 5, 25, 25,
+                  color(18, 24, 34), font_mini, DT_CENTER);
+        draw_text(dc, minigame_names[i], card_x + 33, card_y + 3, 54, 29,
+                  color(236, 240, 247), font_mini, DT_LEFT);
+        add_target(card_x, card_y, 91, 35, (uint32_t)(RG_ACTION_MINIGAME_0 << i));
+    }
+
+    draw_text(dc, minigame_descriptions[selected_minigame],
+              screen_x + 7, screen_y + 102, screen_w - 14, 14,
+              color(157, 177, 201), font_mini, DT_CENTER);
+
+    rounded(dc, x + 14, y + 111, 21, 21, 11, color(39, 46, 58));
+    rounded(dc, x + 18, y + 115, 13, 13, 7, color(91, 103, 121));
+    fill(dc, x + 17, y + 143, 23, 5, color(39, 46, 58));
+    fill(dc, x + 26, y + 134, 5, 23, color(39, 46, 58));
+    rounded(dc, x + 253, y + 110, 17, 17, 9, color(108, 167, 229));
+    rounded(dc, x + 270, y + 127, 17, 17, 9, color(229, 115, 116));
+    rounded(dc, x + 253, y + 144, 17, 17, 9, color(117, 204, 148));
+    rounded(dc, x + 236, y + 127, 17, 17, 9, color(227, 194, 110));
+    rounded(dc, x + 125, y + 148, 40, 12, 5, color(43, 51, 65));
+    draw_text(dc, "WII U GAMEPAD", x + 91, y + 159, 108, 14,
+              color(202, 211, 225), font_mini, DT_CENTER);
+}
+
 static void draw_room(HDC dc, int width, int height) {
     int room_width = width - SIDEBAR_W;
     int floor_y = height - 108;
@@ -225,6 +295,7 @@ static void draw_room(HDC dc, int width, int height) {
     rounded(dc, room_width / 2 - 90, floor_y + 4, 180, 39, 10, color(88, 65, 51));
     draw_text(dc, "GAMING DESK", room_width / 2 - 84, floor_y + 9, 168, 28,
               color(226, 198, 155), font_small, DT_CENTER);
+    draw_gamepad(dc, room_width, floor_y);
     draw_text(dc, "THE DOOR", door_x - 8, floor_y + 15, door_w + 16, 18,
               color(202, 189, 169), font_small, DT_CENTER);
 
@@ -351,6 +422,8 @@ static uint32_t key_action(WPARAM key) {
         case '2': return RG_ACTION_NEXT_PLAYER;
         case '5': return RG_ACTION_DEMO_LEVEL_500;
         case '0': return RG_ACTION_DEMO_LEVEL_1000;
+        case VK_LEFT: return RG_ACTION_MINIGAME_PREVIOUS;
+        case VK_RIGHT: return RG_ACTION_MINIGAME_NEXT;
         default: return RG_ACTION_NONE;
     }
 }
@@ -363,6 +436,17 @@ static void set_demo_level(int level) {
 }
 
 static void apply_action(uint32_t action) {
+    if (action & RG_ACTION_MINIGAME_PREVIOUS) {
+        selected_minigame = (selected_minigame + MINIGAME_COUNT - 1) % MINIGAME_COUNT;
+    }
+    if (action & RG_ACTION_MINIGAME_NEXT) {
+        selected_minigame = (selected_minigame + 1) % MINIGAME_COUNT;
+    }
+    for (int i = 0; i < MINIGAME_COUNT; i++) {
+        if (action & (uint32_t)(RG_ACTION_MINIGAME_0 << i)) {
+            selected_minigame = i;
+        }
+    }
     if (action & RG_ACTION_PREVIOUS_PLAYER) {
         selected_player = (selected_player + game.player_count - 1) % game.player_count;
     }
@@ -494,6 +578,9 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
     font_button = CreateFontA(14, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
                               OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
                               DEFAULT_PITCH | FF_SWISS, "Segoe UI");
+    font_mini = CreateFontA(10, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
+                            OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, CLEARTYPE_QUALITY,
+                            DEFAULT_PITCH | FF_SWISS, "Segoe UI");
 
     WNDCLASSA window_class = {0};
     window_class.lpfnWndProc = window_proc;
@@ -526,5 +613,6 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
     DeleteObject(font_heading);
     DeleteObject(font_small);
     DeleteObject(font_button);
+    DeleteObject(font_mini);
     return (int)message.wParam;
 }

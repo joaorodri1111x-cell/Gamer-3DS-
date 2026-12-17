@@ -17,7 +17,13 @@ typedef enum {
     RG_ACTION_NEXT_PLAYER = 1u << 8,
     RG_ACTION_PREVIOUS_PLAYER = 1u << 9,
     RG_ACTION_DEMO_LEVEL_500 = 1u << 10,
-    RG_ACTION_DEMO_LEVEL_1000 = 1u << 11
+    RG_ACTION_DEMO_LEVEL_1000 = 1u << 11,
+    RG_ACTION_MINIGAME_0 = 1u << 12,
+    RG_ACTION_MINIGAME_1 = 1u << 13,
+    RG_ACTION_MINIGAME_2 = 1u << 14,
+    RG_ACTION_MINIGAME_3 = 1u << 15,
+    RG_ACTION_MINIGAME_NEXT = 1u << 16,
+    RG_ACTION_MINIGAME_PREVIOUS = 1u << 17
 } RoomGameAction;
 
 typedef struct {
