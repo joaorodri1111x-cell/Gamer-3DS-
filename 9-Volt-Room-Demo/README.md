@@ -1,6 +1,6 @@
 # 9-Volt's Room C Demo
 
-This repository contains a small C demo of the room-game state engine. On Windows, it runs as an interactive console app and accepts Xbox controllers through XInput. A keyboard fallback is included.
+This package contains a C demo of the room-game state engine. On Windows, it opens a graphical, mouse-and-controller-playable room instead of a terminal. The Windows build accepts Xbox controllers through XInput and includes keyboard fallback controls.
 
 ## Run on Windows
 
@@ -11,12 +11,12 @@ build_windows.bat
 room_game_demo.exe
 ```
 
-Connect an Xbox-compatible controller before or after launching the demo. Controller input uses the Windows XInput DLL loaded at runtime; no controller is required to use the keyboard.
+The app opens directly into the game window. Click the on-screen action cards, use the keyboard, or connect an Xbox-compatible controller. Controller input uses the Windows XInput DLL loaded at runtime.
 
 | Xbox controller | Keyboard | Action |
 | --- | --- | --- |
 | A | C | Clear a level, or attack the Roaring Knight |
-| B | E | Press the TV eviction button |
+| B | E | Evict Mom from the TV |
 | X | T | Trigger Mom emerging from the TV |
 | Y | M | Toggle Daytime Chill / Sneak mode |
 | Left bumper | D | Trigger a door approach |
@@ -27,6 +27,6 @@ Connect an Xbox-compatible controller before or after launching the demo. Contro
 | D-pad right | 0 | Start the Level 1000 boss demo |
 | View/Back | Q | Quit |
 
-With MinGW-w64 installed, `make windows` builds the same `room_game_demo.exe`. On non-Windows systems, run `make` to build the smoke-test harness and `./room_game_demo` to run it.
+With MinGW-w64 installed, `make windows` builds the graphical `room_game_demo.exe`. On non-Windows systems, run `make` to build and run the terminal smoke-test harness.
 
 Run `make test` to verify the Roaring Knight damage and defeat flow.
